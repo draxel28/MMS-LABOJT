@@ -30,4 +30,10 @@ $systemName = ($fetchSystemNameResult->num_rows > 0) ? $fetchSystemNameResult->f
   <link rel="icon" href="./dist/img/ATS-PUPMB-LOGO.png" type="image/gif" />
 
   <script src="https://kit.fontawesome.com/7aac2bd679.js" crossorigin="anonymous"></script>
+
+  
+
+  <!----Chart JS edit drex----->
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>

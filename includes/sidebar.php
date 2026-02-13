@@ -148,13 +148,72 @@ function getLogoUrl()
             </a>
           </li>
 
-          <li class="nav-item">
-            <a href="list_renewal.php" class="nav-link <?php echo ($current_page == 'list_renewal.php' || $current_page == 'renew.php') ? 'active' : ''; ?>">
-            <i class="nav-icon fas fa-undo"></i>
-              <p>Renewal</p>
-            </a>
-          </li>
+          <!----Edited by Drex---->
 
+        
+
+
+
+
+
+
+
+          <li class="nav-item has-treeview">
+    <a href="#" class="nav-link <?php echo ($current_page == 'event_manager.php' || $current_page == 'event_manager.php.php' || $current_page == 'announcement.php') ? 'active' : ''; ?>">
+    <i class="nav-icon fas fa-users"></i>
+        <p>
+          Activity Manager
+            <i class="fas fa-angle-left right"></i>
+        </p>
+    </a>
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="announcement.php" class="nav-link <?php echo ($current_page == 'notification.php') ? 'active' : ''; ?>">
+                <i class="fas fa-circle-notch nav-icon"></i>
+                <p>Events</p>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="blog.php" class="nav-link <?php echo ($current_page == 'notification.php') ? 'active' : ''; ?>">
+                <i class="fas fa-circle-notch nav-icon"></i>
+                <p>Blogs</p>
+            </a>
+        </li>
+    </ul>
+</li>
+
+
+
+
+
+
+
+
+
+
+<li class="nav-item has-treeview">
+    <a href="#" class="nav-link <?php echo ($current_page == 'list_renewal.php' || $current_page == 'renew.php' || $current_page == 'notification.php') ? 'active' : ''; ?>">
+        <i class="nav-icon fas fa-undo"></i>
+        <p>
+            Renewal & Notification
+            <i class="fas fa-angle-left right"></i>
+        </p>
+    </a>
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="list_renewal.php" class="nav-link <?php echo ($current_page == 'list_renewal.php' || $current_page == 'renew.php') ? 'active' : ''; ?>">
+                <i class="fas fa-circle-notch nav-icon"></i>
+                <p>Renewal</p>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="notification.php" class="nav-link <?php echo ($current_page == 'notification.php') ? 'active' : ''; ?>">
+                <i class="fas fa-circle-notch nav-icon"></i>
+                <p>Notification</p>
+            </a>
+        </li>
+    </ul>
+</li>
 
 
 
@@ -194,13 +253,31 @@ function getLogoUrl()
             </a>
           </li>
 
-          <li class="nav-item">
-            <a href="usermanual.php" class="nav-link <?php echo ($current_page == 'usermanual.php') ? 'active' : ''; ?>">
-            <i style="margin-right: 10px; margin-left: 3px; " class="fa-solid fa-book"></i>
-
-              <p>Help and Support</p>
+<li class="nav-item has-treeview">
+    <a href="#" class="nav-link <?php echo ($current_page == 'usermanual.php') ? 'active' : ''; ?>">
+        <i style="margin-right: 10px; margin-left: 3px; " class="fa-solid fa-book"></i>
+        <p>
+            Help and Support
+            <i class="fas fa-angle-left right"></i>
+        </p>
+    </a>
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="system_guide.php" class="nav-link <?php echo ($current_page == 'system_guide.php') ? 'active' : ''; ?>">
+                <i class="fas fa-circle-notch nav-icon"></i>
+                <p>System Guide</p>
             </a>
-          </li>
+        </li>
+        <li class="nav-item">
+            <a href="usermanual.php" class="nav-link <?php echo ($current_page == 'usermanual.php') ? 'active' : ''; ?>">
+                <i class="fas fa-circle-notch nav-icon"></i>
+                <p>Help and Support</p>
+            </a>
+        </li>
+        <!-- Add more dropdown items here if needed -->
+    </ul>
+</li>
+
 
           <li class="nav-item">
             <a href="logout.php" class="nav-link <?php echo ($current_page == 'logout.php') ? 'active' : ''; ?>">

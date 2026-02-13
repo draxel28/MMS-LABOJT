@@ -1,37 +1,136 @@
 <?php
-session_start();
+include('includes/config.php');
 
-// Check if user is logged in
-if (!isset($_SESSION['user_name'])) {
+if (!isset($_SESSION['user_id'])) {
     header("Location: index.php");
     exit();
 }
 
-$user_name = $_SESSION['user_name'];
+$user_name = $_SESSION['role'];
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Dashboard</title>
-    <!-- Include your CSS stylesheets here -->
-</head>
-<body>
+<?php
+function getSystemNameagain()
+{
+    global $conn;
 
-    <h2>Welcome, <?php echo $user_name; ?>!</h2>
-    <!-- Include your user dashboard content here -->
+    $systemNameQuery = "SELECT system_name FROM settings";
+    $systemNameResult = $conn->query($systemNameQuery);
+
+    if ($systemNameResult->num_rows > 0) {
+        $systemNameRow = $systemNameResult->fetch_assoc();
+        return $systemNameRow['system_name'];
+    } else {
+        return '';
+    }
+}
+
+function getLogoagainUrl()
+{
+    global $conn;
+
+    $logoQuery = "SELECT logo FROM settings";
+    $logoResult = $conn->query($logoQuery);
+
+    if ($logoResult->num_rows > 0) {
+        $logoRow = $logoResult->fetch_assoc();
+        return $logoRow['logo'];
+    } else {
+        return '';
+    }
+}
+?>
+
+<?php include('includes/header.php'); ?>
 
 
 
+<style>
+    .container{
+        background-color: transparent;
+        padding: 20px;
+        text-align: center;
+    }
 
-    <li class="nav-item">
-        <a href="logout.php" class="nav-link <?php echo ($current_page == 'logout.php') ? 'active' : ''; ?>">
-            <i class="nav-icon fas fa-power-off"></i>
-            <p>Logout</p>
-        </a>
-    </li>
+    .id_container{
+        height: 55vh;
+        background: rgba(238,238,238,0.6);
+        -webkit-backdrop-filter: blur(11px);
+        backdrop-filter: blur(11px);
+        border: 1px solid rgba(238,238,238,0.3);
+        border-radius: 15px;
+        padding: 10px 110px;
+        -webkit-box-shadow: 0 1px 8px 0.5px #535353;
+        -moz-box-shadow: 0 1px 8px 0.5px #535353;
+        box-shadow: 0 1px 8px 0.5px #535353;
+        
+    }
 
-</body>
-</html>
+    .id_container h1{
+        font-size: 60px;
+        margin-top: 5%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: 700;
+    }
+
+    .up-container{
+        background-color: transparent;
+    }
+
+    .brand-image{
+        width: 100px;
+        margin-top: 20px;
+    }
+</style>
+
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
+    <div class="wrapper">
+        <?php include('includes/nav.php');?>
+        <?php include('includes/user_sidebar.php');?>
+
+        
+        <div class="content-wrapper">
+
+            <section class="content">
+
+            
+                <div class="container-fluid">
+
+
+                <div class="up-container">
+                    <!-- Brand Logo -->
+                <center><img src="<?php echo getLogoagainUrl(); ?>" alt="Logo" class="brand-image"></center>
+                </div>
+
+                    <!-- Content here -->
+                    <div class="container">
+                        <div class="id_container" id="membership-report">
+                                    <!-- Login Page Content Here -->
+                            <h1>Welcome, <?php echo $user_name; ?>!</h1>
+                        <hr>
+                            <div class="text_container">
+                                <h2>Register to have full access to <strong><span>Membership Management System</span></strong> User Panel</h2>
+                            </div>
+                        <div class="register">
+                            <button type="submit" name="login">Log In</button>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <aside class="control-sidebar control-sidebar-dark">
+            <!-- Control sidebar content goes here -->
+        </aside>
+        <footer class="main-footer">
+            <strong> &copy; <?php echo date('Y');?> LabOJT@gmail.com</a> -</strong>
+            All rights reserved.
+            <div class="float-right d-none d-sm-inline-block">
+                <b>Developed By</b> <a href="#">LabOJT</a>
+            </div>
+        </footer>
+    </div>
+    <!-- ./wrapper -->
+    <?php include('includes/footer.php');?>
+    <!--
+

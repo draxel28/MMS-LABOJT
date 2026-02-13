@@ -55,20 +55,20 @@ function getExpiringSoonCount()
     }
 }
 
-// function getTotalRevenue()
-// {
-//     global $conn;
+ function getTotalRevenue()
+{
+      global $conn;
 
-//     $totalRevenueQuery = "SELECT SUM(total_amount) AS totalRevenue FROM renew";
-//     $totalRevenueResult = $conn->query($totalRevenueQuery);
+     $totalRevenueQuery = "SELECT SUM(total_amount) AS totalRevenue FROM renew";
+    $totalRevenueResult = $conn->query($totalRevenueQuery);
 
-//     if ($totalRevenueResult->num_rows > 0) {
-//         $totalRevenueRow = $totalRevenueResult->fetch_assoc();
-//         return $totalRevenueRow['totalRevenue'];
-//     } else {
-//         return 0;
-//     }
-// }
+     if ($totalRevenueResult->num_rows > 0) {
+       $totalRevenueRow = $totalRevenueResult->fetch_assoc();
+        return $totalRevenueRow['totalRevenue'];
+     } else {
+        return 0;
+   }
+}
 
 function getTotalRevenueWithCurrency()
 {
@@ -192,11 +192,11 @@ if ($fetchLogoResult->num_rows > 0) {
           <!-- /.col -->
           <div class="col-12 col-sm-6 col-md-3">
             <div class="info-box mb-3">
-              <span class="info-box-icon bg-danger elevation-1"><i class="fas fa-list"></i></span>
+              <span class="info-box-icon bg-maroon elevation-1"><i class="fas fa-times"></i></span>
 
               <div class="info-box-content">
-                <span class="info-box-text">Course</span>
-                <span class="info-box-number"><?php echo getTotalMembershipTypesCount(); ?></span>
+                <span class="info-box-text">Expired Membership</span>
+                <span class="info-box-number"><?php displayExpiredMembersCount(); ?></span>
               </div>
               <!-- /.info-box-content -->
             </div>
@@ -217,8 +217,8 @@ if ($fetchLogoResult->num_rows > 0) {
               <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-hourglass-half"></i></span>
 
               <div class="info-box-content">
-                <span class="info-box-text">Expiring Soon</span>
-                <span class="info-box-number"><?php echo getExpiringSoonCount(); ?></span>
+                <span class="info-box-text">New Member</span>
+                <span class="info-box-number"><?php displayNewMembersCount(); ?></span>
               </div>
               <!-- /.info-box-content -->
             </div>
@@ -240,47 +240,138 @@ if ($fetchLogoResult->num_rows > 0) {
           <!-- /.col -->
         </div>
         <!-- /.row -->
-        <div class="row">
-        <div class="col-12 col-sm-6 col-md-3">
-            <div class="info-box mb-3">
-              <span class="info-box-icon bg-info elevation-1"><i class="fas fa-users"></i></span>
-
-              <div class="info-box-content">
-                <span class="info-box-text">New Members</span>
-                <span class="info-box-number"><?php displayNewMembersCount(); ?></span>
-              </div>
-              <!-- /.info-box-content -->
+       <!---Bar Chart ----> <!---Edited Drex----->
+       
+       <div class="row">
+    <div class="col">
+        <div class="card h-70">
+            <div class="card-body" style="height: 300px;">
+                <canvas id="myChart" style="max-width: 100%;"></canvas>
             </div>
-            <!-- /.info-box -->
-          </div>
-          <!-- /.col -->
-
-          <div class="col-12 col-sm-6 col-md-3">
-            <div class="info-box mb-3">
-              <span class="info-box-icon bg-maroon elevation-1"><i class="fas fa-times"></i></span>
-
-              <div class="info-box-content">
-                <span class="info-box-text">Expired Membership</span>
-                <span class="info-box-number"><?php displayExpiredMembersCount(); ?></span>
-              </div>
-              <!-- /.info-box-content -->
-            </div>
-            <!-- /.info-box -->
-          </div>
-          <!-- /.col -->
         </div>
+    </div>
+    <div class="col">
+    <div class="card h-70">
+        <div class="card-body d-flex justify-content-center align-items-center" style="height: 300px;">
+            <div>
+                <canvas id="myDonut" style="max-width: 100%;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+
+
+
+    
+
+
+
+        <!---SCRIPT CHART JS---EDITED BY DREX--->
+        <script>
+    // Wait for the document to fully load before creating the chart
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get the canvas element
+      const ctx = document.getElementById('myChart').getContext('2d');
+
+      // Make an AJAX request to fetch data from the database
+      fetch('fetch_data.php')
+        .then(response => response.json())
+        .then(data => {
+          // Use the fetched data to create the chart
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: data.labels,
+              datasets: [{
+                label: '# of Members',
+                data: data.total_members,
+                borderWidth: 1
+              }]
+            },
+            options: {
+              scales: {
+                y: {
+                  beginAtZero: true
+                }
+              }
+            }
+          });
+        })
+        .catch(error => console.error('Error fetching data:', error));
+    });
+  </script>
+
+
+
+
+
+
+
+
+
+
+          <!--- Script Doughnut chart Drexel----->
+          <script>
+    // Wait for the document to fully load before creating the chart
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get the canvas element
+        const ctx = document.getElementById('myDonut').getContext('2d');
+
+        // Make an AJAX request to fetch data from the database
+        fetch('fetch_location.php')
+            .then(response => response.json())
+            .then(data => {
+                // Use the fetched data to create the chart
+                const config = {
+                    type: 'polarArea',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Total Locations',
+                            data: data.total_location,
+                            backgroundColor: [
+                                'rgb(255, 99, 132)',
+                                'rgb(75, 192, 192)',
+                                'rgb(255, 205, 86)',
+                                'rgb(201, 203, 207)',
+                                'rgb(54, 162, 235)',
+                                'rgb(153, 102, 255)',
+                                'rgb(255, 159, 64)',
+                                'rgb(255, 0, 0)',
+                                'rgb(0, 255, 0)'
+                            ]
+                        }]
+                    },
+                    options: {}
+                };
+
+                new Chart(ctx, config);
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
 
         <!-- Main row -->
         <div class="row">
-
           <div class="col-md-12">
-            
-            
-
             <!-- Member LIST -->
             <?php
             // Fetch recently joined members
-            $recentMembersQuery = "SELECT * FROM members ORDER BY created_at DESC LIMIT 8";
+            $recentMembersQuery = "SELECT * FROM members ORDER BY created_at DESC LIMIT 3";
             $recentMembersResult = $conn->query($recentMembersQuery);
             ?>
 
@@ -298,8 +389,11 @@ if ($fetchLogoResult->num_rows > 0) {
     </div>
     <!-- Visit codeastro.com for more projects -->
     <!-- /.card-header -->
-    <div class="card-body p-0">
-        <ul class="products-list product-list-in-card pl-2 pr-2">
+
+
+    <!---Edited Drex---->
+    <div class="card-body p-0" style="max-height: 100px; overflow-y: auto; overflow-x: hidden;">
+    <ul class="products-list product-list-in-card pl-2 pr-2">
             <?php
             while ($row = $recentMembersResult->fetch_assoc()) {
                 echo '<li class="item">';

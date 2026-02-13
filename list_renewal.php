@@ -1,6 +1,16 @@
 <?php
 include('includes/config.php');
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+require 'phpMailer/src/Exception.php';
+require 'phpMailer/src/PHPMailer.php';
+require 'phpMailer/src/SMTP.php';
+
+
+
+
+
 $selectQuery = "SELECT * FROM members";
 $result = $conn->query($selectQuery);
 
@@ -66,62 +76,105 @@ if (!isset($_SESSION['user_id'])) {
                                         <tbody>
                                         <?php
                                             $counter = 1;
-                                            while ($row = $result->fetch_assoc()) {
-                                                $expiryDate = strtotime($row['expiry_date']);
-                                                $currentDate = time();
-                                                $daysDifference = floor(($expiryDate - $currentDate) / (60 * 60 * 24));
+                                            $counter = 1;
+while ($row = $result->fetch_assoc()) {
+    $expiryDate = strtotime($row['expiry_date']);
+    $currentDate = time();
+    $daysDifference = floor(($expiryDate - $currentDate) / (60 * 60 * 24));
 
-                                                $membershipStatus = ($daysDifference < 0) ? 'Expired' : 'Active';
-                                                $rowClass = ($membershipStatus === 'Expired') ? 'table-danger' : ''; // Add or remove 'table-danger' class based on membership status
+    $membershipStatus = ($daysDifference < 0) ? 'Expired' : 'Active';
+    $rowClass = ($membershipStatus === 'Expired') ? 'table-danger' : ''; // Add or remove 'table-danger' class based on membership status
 
-                                                // Filter by status if selected
-                                                if(isset($_GET['status'])) {
-                                                    $filterStatus = $_GET['status'];
-                                                    if($filterStatus === 'active' && $membershipStatus !== 'Active') {
-                                                        continue; // Skip if filtering by active and status is not active
-                                                    }
-                                                    if($filterStatus === 'expired' && $membershipStatus !== 'Expired') {
-                                                        continue; // Skip if filtering by expired and status is not expired
-                                                    }
-                                                }
+    // Filter by status if selected
+    if (isset($_GET['status'])) {
+        $filterStatus = $_GET['status'];
+        if ($filterStatus === 'active' && $membershipStatus !== 'Active') {
+            continue; // Skip if filtering by active and status is not active
+        }
+        if ($filterStatus === 'expired' && $membershipStatus !== 'Expired') {
+            continue; // Skip if filtering by expired and status is not expired
+        }
+    }
 
-                                                $membershipTypeId = $row['membership_type'];
-                                                $membershipTypeQuery = "SELECT type FROM membership_types WHERE id = $membershipTypeId";
-                                                $membershipTypeResult = $conn->query($membershipTypeQuery);
-                                                $membershipTypeRow = $membershipTypeResult->fetch_assoc();
-                                                $membershipTypeName = ($membershipTypeRow) ? $membershipTypeRow['type'] : 'Unknown';
+    $membershipTypeId = $row['membership_type'];
+    $membershipTypeQuery = "SELECT type FROM membership_types WHERE id = $membershipTypeId";
+    $membershipTypeResult = $conn->query($membershipTypeQuery);
+    $membershipTypeRow = $membershipTypeResult->fetch_assoc();
+    $membershipTypeName = ($membershipTypeRow) ? $membershipTypeRow['type'] : 'Unknown';
 
-                                                echo "<tr class='{$rowClass}'>";
-                                                echo "<td>{$row['membership_number']}</td>";
-                                                echo "<td>{$row['fullname']}</td>";
-                                                echo "<td>{$row['contact_number']}</td>";
-                                                echo "<td>{$row['email']}</td>";
-                                                echo "<td>{$membershipTypeName}</td>";
-                                                if ($row['expiry_date'] === NULL) {
-                                                    echo "<td>NONE</td>";
-                                                } else {
-                                                    $expiryDate = new DateTime($row['expiry_date']);
-                                                    $currentDate = new DateTime();
-                                                    
-                                                    $daysRemaining = $currentDate->diff($expiryDate)->days;
-                                                    
-                                                    echo "<td>{$row['expiry_date']}<br><small>{$daysRemaining} days remaining</small></td>";
-                                                }                
-                                                // Conditional styling for the status
-                                                if ($membershipStatus === 'Active') {
-                                                    echo "<td style='color: green;'>{$membershipStatus}</td>";
-                                                } else {
-                                                    echo "<td>{$membershipStatus}</td>";
-                                                }
-                                                echo "<td>
-                                                        <a href='renew.php?id={$row['id']}' class='btn btn-success'>Renew</a>
-                                                      </td>";
-                                                echo "</tr>";
+    echo "<tr class='{$rowClass}'>";
+    echo "<td>{$row['membership_number']}</td>";
+    echo "<td>{$row['fullname']}</td>";
+    echo "<td>{$row['contact_number']}</td>";
+    echo "<td>{$row['email']}</td>";
+    echo "<td>{$membershipTypeName}</td>";
+    if ($row['expiry_date'] === NULL) {
+        echo "<td>NONE</td>";
+    } else {
+        $expiryDate = new DateTime($row['expiry_date']);
+        $currentDate = new DateTime();
 
-                                                $counter++;
-                                            }
-                                            ?>
+        $daysRemaining = $currentDate->diff($expiryDate)->days;
 
+        echo "<td>{$row['expiry_date']}<br><small>{$daysRemaining} days remaining</small></td>";
+    }
+
+    // Conditional styling for the status
+    if ($membershipStatus === 'Active') {
+        echo "<td style='color: green;'>{$membershipStatus}</td>";
+    } else {
+        echo "<td>{$membershipStatus}</td>";
+    }
+
+    // Send email if membership is expired
+    if ($membershipStatus === 'Expired') {
+        sendEmail($row['email'], $row['fullname']);
+    }
+
+    echo "<td>
+            <a href='renew.php?id={$row['id']}' class='btn btn-success'>Renew</a>
+          </td>";
+    echo "</tr>";
+
+    $counter++;
+}
+
+function sendEmail($email, $fullname) {
+    // shoud lbrayr
+
+    try {
+        // Instantiate PHPMailer
+        $mail = new PHPMailer(true);
+
+        // SMTP configuration
+        $mail->isSMTP();
+        $mail->Host = 'smtp.gmail.com';
+        $mail->SMTPAuth = true;
+        $mail->Username = 'labojtmms@gmail.com';
+        $mail->Password = 'xkjj vytl keeo mwvc';
+        $mail->SMTPSecure = 'ssl';
+        $mail->Port = 465;
+
+        // Sender
+        $mail->setFrom('labojtmms@gmail.com');
+
+        // Recipient
+        $mail->addAddress($email);
+
+        // Content
+        $mail->isHTML(true);
+        $mail->Subject = 'Notification: Your Membership is Expired';
+        $mail->Body = 'Hello '.$fullname .',<br><br>Your membership has expired. Please renew your membership to continue enjoying our services.<br><br>Regards,<br>Membership Management System by LabOJT';
+
+        // Send email
+        $mail->send();
+    } catch (Exception $e) {
+        // Handle exceptions
+        echo "An error occurred: " . $e->getMessage();
+    }
+}
+?>
+                                        
                                         </tbody>
                                     </table>
                                 </div>
@@ -134,6 +187,13 @@ if (!isset($_SESSION['user_id'])) {
         <aside class="control-sidebar control-sidebar-dark">
             <!-- Control sidebar content goes here -->
         </aside>
+        
+<?php
+
+
+?>
+
+
         <footer class="main-footer">
             <strong> &copy; <?php echo date('Y');?> LabOJT@gmail.com</a> -</strong>
             All rights reserved.
